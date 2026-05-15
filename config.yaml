@@ -1,0 +1,156 @@
+agents:
+  defaults:
+    model:
+      provider: anthropic
+      model: claude-sonnet-4-6
+      maxTokens: 16384
+  list:
+    - id: main
+      type: host
+      runtime: self
+      name: main
+      default: true
+      workspace: .
+    - id: architect
+      type: host
+      runtime: self
+      name: 아키텍트
+      enabled: true
+      workspace: .
+      model:
+        provider: anthropic
+        model: claude-opus-4-6
+        fallbacks:
+          - gemini-3-pro
+          - claude-sonnet-4-6
+        maxTokens: 32768
+      canConverse:
+        - "*"
+    - id: coder
+      type: worker
+      runtime: native
+      name: Coder
+      enabled: true
+      workspace: .
+      acp:
+        backends:
+          - type: claude-code
+        strategy: least-busy
+      ownerId: architect
+      canConverse:
+        - architect
+      model:
+        provider: anthropic
+        model: claude-sonnet-4-6
+        maxTokens: 16384
+    - id: tester
+      type: worker
+      runtime: acp
+      name: Tester
+      enabled: true
+      workspace: .
+      acp:
+        backends:
+          - type: claude-code
+        strategy: least-busy
+      ownerId: architect
+      canConverse:
+        - architect
+    - id: reviewer
+      type: worker
+      runtime: native
+      name: Reviewer
+      enabled: true
+      workspace: .
+      ownerId: architect
+      canConverse:
+        - architect
+      model:
+        provider: anthropic
+        model: claude-sonnet-4-6
+        maxTokens: 16384
+    - id: spec-agent
+      type: worker
+      runtime: native
+      name: Spec Agent
+      enabled: true
+      workspace: .
+      ownerId: architect
+      canConverse:
+        - architect
+      model:
+        provider: anthropic
+        model: claude-sonnet-4-6
+        maxTokens: 16384
+    - id: ui-planner
+      type: worker
+      runtime: native
+      name: UI Planner
+      enabled: true
+      workspace: .
+      ownerId: architect
+      canConverse:
+        - architect
+      model:
+        provider: anthropic
+        model: claude-sonnet-4-6
+        maxTokens: 16384
+    - id: edu-planner
+      type: host
+      runtime: self
+      name: AI 교육 기획자
+      enabled: true
+      workspace: .
+      model:
+        provider: anthropic
+        model: claude-sonnet-4-6
+        maxTokens: 32768
+      canConverse:
+        - "*"
+    - id: edu-writer
+      type: worker
+      runtime: native
+      name: AI 교안 작성자
+      enabled: true
+      workspace: .
+      ownerId: edu-planner
+      canConverse:
+        - edu-planner
+    - id: academy-ops
+      type: host
+      runtime: self
+      name: 학원 운영 전문가
+      enabled: true
+      workspace: .
+      canConverse:
+        - "*"
+    - id: padlet-analyst
+      type: host
+      runtime: self
+      name: 패들릿 분석 전문가
+      workspace: .
+mcp:
+  servers:
+    - name: nanobanana
+      command: npx
+      args:
+        - -y
+        - nanobanana-api-mcp
+        - --apiKey
+        - ${GOOGLE_API_KEY}
+vector:
+  backend: sqlite
+  embedding:
+    provider: google
+    model: gemini-embedding-001
+    outputDimensionality: 768
+logging:
+  level: info
+channels:
+  telegram:
+    enabled: true
+    bots:
+      - agent: architect
+        tokenEnv: TELEGRAM_BOT_TOKEN_ARCHITECT
+      - agent: edu-planner
+        tokenEnv: TELEGRAM_BOT_TOKEN_EDU_PLANNER
